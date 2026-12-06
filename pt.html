@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio-SWARM | Gerador Gratuito de Formas de Onda de Áudio e Ferramenta de Capas de Álbum em Lote</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="alternate" hreflang="en" href="https://audio-swarm.github.io">
+    <link rel="alternate" hreflang="pt" href="https://audio-swarm.github.io/pt.html">
+    <link rel="alternate" hreflang="fr" href="https://audio-swarm.github.io/fr.html">
+    <meta name="description" content="Audio-SWARM é uma aplicação de ambiente de trabalho gratuita e de código aberto para criar imagens de formas de onda de áudio horizontais, verticais e circulares em alta resolução, e incorporar capas de álbuns em lote em ficheiros MP3, FLAC, WAV e M4A.">
+    <meta name="keywords" content="audio waveform generator, circular waveform maker, sound wave art, bulk album artwork embedder, MP3 cover art batch tool, open source audio visualizer, Audio-SWARM">
+    <meta name="author" content="Patrice Laborda">
+
+    <!-- Open Graph / Social Media Preview -->
+    <meta property="og:title" content="Audio-SWARM — Arte de Formas de Onda de Áudio e Gerador de Capas de Álbum em Lote">
+    <meta property="og:description" content="Transforme faixas de música em imagens de formas de onda horizontais, verticais e circulares com até 12.000 px de resolução e incorpore capas em lote na sua biblioteca de áudio.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://audio-swarm.github.io">
+    <meta property="og:image" content="https://audio-swarm.github.io/app-screenshot.jpg">
+
+    <style>
+        :root {
+            --bg-dark: #1e2024;
+            --bg-panel: #282b30;
+            --bg-card: #31353b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-orange: #f97316;
+            --accent-yellow: #eab308;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --border-color: #3f444c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--accent-orange);
+            text-decoration: none;
+        }
+
+        /* Navigation */
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+        }
+
+        .nav-logo {
+            height: 36px;
+            width: auto;
+            display: block;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--accent-orange), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent-orange);
+        }
+
+        .btn-nav {
+            background-color: var(--accent-green);
+            color: #fff !important;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-nav:hover {
+            opacity: 0.9;
+        }
+
+        /* Hero Section */
+        .hero {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 4rem 5% 3rem;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(249, 115, 22, 0.15);
+            color: var(--accent-orange);
+            border: 1px solid rgba(249, 115, 22, 0.4);
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero p {
+            max-width: 760px;
+            margin: 0 auto 2rem;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+        }
+
+        .cta-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+            color: #fff;
+            padding: 0.9rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.9rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #3c4149;
+        }
+
+        .screenshot-wrapper {
+            background-color: var(--bg-panel);
+            padding: 0.75rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .screenshot-wrapper img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .caption {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Sections */
+        section {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 3.5rem 5%;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+        }
+
+        /* Feature Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.75rem;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent-yellow);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 1rem;
+        }
+
+        .card ul {
+            list-style-position: inside;
+            color: var(--text-main);
+            font-size: 0.92rem;
+        }
+
+        .card li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Formats & Specs */
+        .specs-box {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .spec-item h4 {
+            color: var(--accent-orange);
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .spec-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Install Steps */
+        .install-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2rem;
+        }
+
+        code {
+            background-color: #141518;
+            color: #38bdf8;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: "Fira Code", Consolas, monospace;
+            font-size: 0.9rem;
+        }
+
+        pre {
+            background-color: #141518;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 0.75rem 0 1.25rem;
+            border: 1px solid var(--border-color);
+        }
+
+        footer {
+            background-color: var(--bg-panel);
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            padding: 2.5rem 5%;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 3rem;
+        }
+         /* Gallery Section */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-orange);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            background-color: #141518;
+        }
+
+        .gallery-info {
+            padding: 1.15rem;
+        }
+
+        .gallery-info h3 {
+            font-size: 1.05rem;
+            color: var(--accent-yellow);
+            margin-bottom: 0.35rem;
+        }
+
+        .gallery-info p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Hero Logo */
+        .hero-logo {
+            max-width: 380px;
+            width: 100%;
+            height: auto;
+            margin: 0 auto 1.5rem;
+            display: block;
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+        }
+
+        /* Click-to-Zoom Lightbox */
+        .gallery-item img,
+        .screenshot-wrapper img {
+            cursor: zoom-in;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background-color: rgba(15, 17, 20, 0.92);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            cursor: zoom-out;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            max-width: 92vw;
+            max-height: 88vh;
+            text-align: center;
+        }
+
+        .lightbox-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--border-color);
+        }
+
+        .lightbox-caption {
+            color: var(--text-main);
+            margin-top: 0.85rem;
+            font-size: 1rem;
+        }
+
+        .lightbox-close {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.75rem;
+            color: #fff;
+            font-size: 2.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        /* Mobile Header Fix */
+        @media (max-width: 820px) {
+            header {
+                justify-content: center;
+                padding: 0.85rem 4%;
+                gap: 0.75rem;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.65rem 1rem;
+                width: 100%;
+            }
+
+            nav a {
+                font-size: 0.88rem;
+            }
+
+            .btn-nav {
+                padding: 0.45rem 0.9rem;
+                font-size: 0.88rem;
+            }
+        }
+            /* Modern Language Dropdown */
+        .lang-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .lang-dropdown summary {
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.38rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        
+        .lang-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        .lang-dropdown summary:hover,
+        .lang-dropdown[open] summary {
+            border-color: var(--accent-orange);
+        }
+        
+        .lang-dropdown .lang-code {
+            color: var(--accent-orange);
+        }
+        
+        .lang-dropdown .chevron {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+        
+        .lang-dropdown[open] .chevron {
+            transform: rotate(180deg);
+        }
+        
+        .lang-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 0.5rem);
+            min-width: 260px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.25rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            z-index: 1000;
+        }
+        
+        .lang-menu a {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.45rem 0.65rem;
+            border-radius: 5px;
+            font-size: 0.83rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        
+        .lang-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+        }
+        
+        .lang-menu a.active {
+            background-color: rgba(255, 140, 0, 0.12);
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+        
+        .lang-menu a small {
+            font-size: 0.7rem;
+            opacity: 0.65;
+        }
+
+    </style>
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Audio-SWARM",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "Audio Visualization & Metadata Editor",
+      "operatingSystem": "Linux, Windows, macOS",
+      "softwareRequirements": "Python 3.12+, FFmpeg",
+      "license": "https://gnu.org",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Patrice Laborda"
+      },
+      "url": "https://audio-swarm.github.io",
+      "downloadUrl": "https://github.com/PatLabGit/Audio-SWARM/releases/",
+      "codeRepository": "https://github.com/PatLabGit/Audio-SWARM/",
+      "screenshot": "https://audio-swarm.github.io/app-screenshot.jpg",
+      "image": "https://audio-swarm.github.io/logo.png",
+      "inLanguage": ["en", "fr", "de", "es", "pt", "it", "nl", "uk", "ja", "ko", "zh"],
+      "description": "Audio-SWARM is a free, open-source desktop application for creating high-resolution horizontal, vertical, e circular audio waveform artwork e batch embedding album covers into MP3, FLAC, WAV, e M4A files."
+    }
+    </script>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="brand">
+            <img src="logo.png" alt="Ícone do Audio-SWARM" class="nav-logo">
+            <span class="logo">Audio-SWARM</span>
+        </a>
+        <nav>
+            <a href="#features">Funcionalidades</a>
+            <a href="#gallery">Exemplos</a>
+            <a href="#prints">Galeria de Impressões</a>
+            <a href="#formats">Formatos Suportados</a>
+            <a href="#install">Instalação Rápida</a>
+            <a href="https://github.com/PatLabGit/Audio-SWARM/releases" target="_blank" class="btn-nav">Transferir do GitHub</a>
+            <details class="lang-dropdown" id="langDropdown">
+                <summary aria-label="Select language">
+                    <span>🌐</span>
+                    <span class="lang-code">EN</span>
+                    <span class="chevron">▼</span>
+                </summary>
+                <div class="lang-menu" role="menu">
+                    <a href="index.html">English <small>EN</small></a>
+                    <a href="fr.html">Français <small>FR</small></a>
+                    <a href="de.html">Deutsch <small>DE</small></a>
+                    <a href="es.html">Español <small>ES</small></a>
+                    <a href="pt.html">Português <small>PT</small></a>
+                    <a href="it.html">Italiano <small>IT</small></a>
+                    <a href="nl.html">Nederlands <small>NL</small></a>
+                    <a href="uk.html">Українська <small>UK</small></a>
+                    <a href="ja.html">日本語 <small>JA</small></a>
+                    <a href="ko.html">한국어 <small>KO</small></a>
+                    <a href="zh.html">简体中文 <small>ZH</small></a>
+                    <a href="tw.html">繁體中文 <small>TW</small></a>
+                </div>
+            </details>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero & Download -->
+        <section class="hero">
+            <img src="logo.png" alt="Logótipo do Audio-SWARM" class="hero-logo">
+            <span class="badge">Código Aberto • Linux, Windows e macOS • AGPL-3.0</span>
+            <h1>Transforme a Sua Música em Arte de Formas de Onda de Alta Resolução</h1>
+            <p>
+                <strong>Audio-SWARM</strong> é uma aplicação gratuita para computador que permite criar arte personalizada de formas de onda horizontais, verticais e circulares, e incorporar capas de álbuns diretamente nos seus ficheiros de áudio em lote.
+            </p>
+            <div class="cta-group">
+                <a href="https://github.com/PatLabGit/Audio-SWARM/releases/download/Alpha-0.7-Thalia/Audio-SWARM-Alpha-0.7-Thalia.zip" class="btn-primary">⬇ Transferir Audio-SWARM (ZIP)</a>
+                <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank" class="btn-secondary">Ver o Código-Fonte no GitHub</a>
+            </div>
+
+            <div class="screenshot-wrapper">
+                <img src="audio-swarm-waveform-maker.jpg" alt="Interface do Audio-SWARM com tema escuro, mostrando o gerador de formas de onda com pré-visualização">
+                <p class="caption">Área de trabalho de formas de onda do Audio-SWARM, com pré-visualização, definições sinusoidais e processamento de pastas em lote.</p>
+            </div>
+        </section>
+        
+        <section id="gallery">
+            <h2>Exemplos de Arte de Formas de Onda</h2>
+            <p class="section-subtitle">
+                Criados diretamente com o Audio-SWARM, utilizando gradientes de cores personalizados, formas de picos e definições de exportação em alta resolução.
+            </p>
+
+            <div class="gallery-grid">
+                   <figure class="gallery-item">
+                    <img src="example-waveform-peak.png" alt="Forma de onda de áudio horizontal em gradiente, com picos, criada com o Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Forma de Onda em Gradiente com Picos Lollipop</h3>
+                        <p>Renderização estéreo de picos em alta resolução, com picos lollipop suaves e hastes finas.</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="example-horizontal.png" alt="Forma de onda de áudio horizontal em gradiente, criada com o Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Onda Horizontal em Gradiente</h3>
+                        <p>Renderização estéreo de picos em alta resolução, com preenchimentos suaves em gradiente multicolorido.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-vertical.png" alt="Visualização de áudio com fluxo vertical, criada com o Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Fatias de Fluxo Vertical</h3>
+                        <p>Fatias verticais de picos, ideais para capas de álbuns e cartazes modernos.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-circular.png" alt="Forma de onda de espectro radial circular, criada com o Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Espectro Circular e Radial</h3>
+                        <p>Onda circular geométrica exportada com fundo transparente, ideal para sobreposições em vinil ou vídeo.</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="example-circular-both-way.png" alt="Circular radial inward e outward waveform generated with Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Forma de Onda Circular para Dentro e para Fora</h3>
+                        <p>Forma de onda circular geométrica com opção de desenho para dentro e para fora, ideal para sobreposições em capas de álbuns.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-album.jpg" alt="Forma de onda circular minimalista, criada com o Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Forma de Onda Circular num Reprodutor Multimédia</h3>
+                        <p>Forma de onda circular minimalista e geométrica, incorporada diretamente numa música e apresentada como capa no Celluloid.</p>
+                    </figcaption>
+                </figure>
+                
+            </div>
+        </section>
+        
+        <section id="features">
+            <h2>Tudo o Que Precisa para Visualização de Áudio e Capas</h2>
+            <p class="section-subtitle">
+                Quer esteja a criar a capa de um único lançamento ou a organizar milhares de faixas, o Audio-SWARM automatiza todo o processo.
+            </p>
+
+            <div class="grid-2">
+                <article class="card">
+                    <h3>1. Criador de Formas de Onda Sonora</h3>
+                    <p>Transforme faixas de áudio em gráficos nítidos de formas de onda horizontais ou verticais, com controlo total sobre cores, gradientes, espaçamento das hastes e formas dos picos.</p>
+                    <ul>
+                        <li><strong>Resolução Ultra-Alta:</strong> Exporte imagens com até 12.000 píxeis de largura, para ecrãs 4K e impressão em grande formato.</li>
+                        <li><strong>Fluxo Vertical Exclusivo:</strong> Renderize os picos de áudio como fatias verticais fluidas para designs visuais modernos.</li>
+                        <li><strong>Modo de Processamento Recursivo em Lote:</strong> Processe pastas e subpastas inteiras, preservando a estrutura dos diretórios.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>2. Gerador de Formas de Onda Circulares</h3>
+                    <p>Crie visualizações geométricas circulares de áudio com fundos transparentes, prontas para aplicar em cartazes, etiquetas de vinil ou sobreposições de vídeo.</p>
+                    <ul>
+                        <li><strong>Três Modos Distintos:</strong> Forma de Onda Circular, Espectro Radial e Forma de Onda Circular Minimalista.</li>
+                        <li><strong>Controlo Direcional:</strong> Expanda os picos para fora, para dentro ou em ambas as direções, com raio interno e rotação ajustáveis.</li>
+                        <li><strong>Pré-visualização em Tempo Real:</strong> Ajuste a amplitude, a sensibilidade e a espessura das linhas antes de exportar em lote.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>3. Associador de Capas em Lote</h3>
+                    <p>Deixe de editar os metadados musicais faixa a faixa. Coloque os ficheiros de áudio e as imagens das capas numa única pasta e incorpore as imagens em toda a sua biblioteca em segundos.</p>
+                    <ul>
+                        <li><strong>Associação Automática:</strong> Associa imagens aos ficheiros de áudio sequencialmente, pela ordem dos nomes dos ficheiros.</li>
+                        <li><strong>Conversão Inteligente:</strong> Redimensiona automaticamente as imagens e preenche os fundos transparentes com a cor escolhida.</li>
+                        <li><strong>Nomes de Ficheiro Originais Preservados:</strong> Atualiza as etiquetas incorporadas sem alterar os nomes dos ficheiros.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>4. Cartaz de Vídeo (Experimental)</h3>
+                    <p>Dê às suas coleções de vídeo uma identidade visual uniforme, incorporando cartazes personalizados em vários ficheiros numa única operação em lote.</p>
+                    <ul>
+                        <li><strong>Incorporação de Cartazes em Lote:</strong> Associa automaticamente imagens de cartazes a ficheiros de vídeo MP4, M4V e MKV.</li>
+                        <li><strong>Preenchimento Inteligente do Fundo:</strong> Redimensiona as imagens e aplica cores de fundo personalizadas quando a transparência não é suportada.</li>
+                        <li><strong>Preserva os Nomes Originais:</strong> Atualiza os ficheiros de vídeo diretamente, sem acrescentar sufixos indesejados aos nomes.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>5. Interface Multilingue e Ajuda Integrada</h3>
+                    <p>Concebido para criadores de todo o mundo, com documentação offline integrada que corresponde automaticamente ao idioma escolhido para a interface.</p>
+                    <ul>
+                        <li><strong>12 Idiomas da Interface:</strong> Alterne entre inglês, francês, alemão, espanhol, português, italiano, neerlandês, ucraniano, japonês, coreano e chinês sem reiniciar a aplicação.</li>
+                        <li><strong>Centro de Ajuda Offline:</strong> Consulte guias ilustrados e explicações das definições diretamente na aplicação, sem precisar de ligação à Internet.</li>
+                        <li><strong>Documentação Sincronizada:</strong> As páginas de ajuda e os exemplos visuais são atualizados automaticamente quando muda de idioma.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>6. Fluxo de Trabalho por Arrastar e Largar</h3>
+                    <p>Evite os tediosos exploradores de ficheiros e passe diretamente à criação de imagens com um ambiente de trabalho rápido e simplificado.</p>
+                    <ul>
+                        <li><strong>Arrastar e Largar Ficheiros e Pastas:</strong> Arraste faixas de áudio individuais ou pastas de música inteiras diretamente para qualquer separador da área de trabalho.</li>
+                        <li><strong>Suporte a Caminhos Completos:</strong> Lida facilmente com estruturas de diretórios complexas e nomes de pastas que contêm espaços.</li>
+                        <li><strong>Tema de Estúdio Unificado:</strong> Botões consistentes, pré-visualizações em tempo real e seletores de cores personalizados em todas as ferramentas.</li>
+                    </ul>
+                </article>
+
+            </div>
+        </section>
+
+        <section id="prints">
+            <h2>Impressões em Grande Formato e Decoração de Interiores</h2>
+            <p class="section-subtitle">
+                Com resoluções de exportação até 12.000 píxeis, o Audio-SWARM transforma músicas favoritas, discursos ou paisagens sonoras de marcas em arte de parede com qualidade de galeria.
+            </p>
+
+            <div class="gallery-grid">
+                <figure class="gallery-item">
+                    <img src="Spa-and-Fitness-Wellness-Studio-Waveform-Art.jpg" alt="Spa e fitness wellness studio decorated with serene waveform art">
+                    <figcaption class="gallery-info">
+                        <h3>Estúdios de Fitness, Espaços de Yoga e Spas</h3>
+                        <p>Combine ondas sonoras circulares serenas com gradientes de cores suaves para criar um ritmo visual tranquilo em espaços de bem-estar e meditação.</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="Luxury-Corridor-with-Vibrant-Audio-Art.jpg" alt="Circular sound wave art e large-format horizontal audio waveform wall print">
+                    <figcaption class="gallery-info">
+                        <h3>Escritórios e Espaços de Trabalho Modernos</h3>
+                        <p>Arte panorâmica de formas de onda impressa a 12.000 px, com detalhes nítidos em paredes de salas de conferências.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="Starry-Cosmic-Waveform-Frame-Living-Room.jpg" alt="Arte de forma de onda sonora circular emoldurada numa sala de estar privada">
+                    <figcaption class="gallery-info">
+                        <h3>Hotéis Boutique e Salas de Estar</h3>
+                        <p>Impressões personalizadas de espectros circulares, adaptadas às paletas de cores e ao ambiente dos espaços.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-luxury-hotel-with-audio-waveform.jpg" alt="Cartaz emoldurado de forma de onda com fluxo horizontal no átrio de um hotel de luxo">
+                    <figcaption class="gallery-info">
+                        <h3>Átrios de Hotéis e Espaços Públicos</h3>
+                        <p>Transforme a música de boas-vindas característica ou as paisagens sonoras locais em impressionantes obras de arte arquitetónica em grande formato, com cores personalizadas.</p>
+                    </figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="Rainbow-Waveforms-in-a-Cozy-Cafe.jpg" alt="Rainbow audio waveforms framed in a cozy cafe e restaurant interior">
+                    <figcaption class="gallery-info">
+                        <h3>Restaurantes, Cafés e Bares de Cocktails</h3>
+                        <p>Transforme a lista de reprodução característica de um espaço ou uma faixa de jazz favorita em arte acústica de parede personalizada, que complemente ambientes acolhedores de restaurantes e salas de estar.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="Cozy-Bedroom-with-Rainbow-Circular-Art-Waveform.jpg" alt="Quarto acolhedor com arte mural de forma de onda circular em arco-íris por cima da cama">
+                    <figcaption class="gallery-info">
+                        <h3>Quartos Modernos e Espaços de Convívio</h3>
+                        <p>Imortalize a música da primeira dança de casamento, uma mensagem de voz especial ou uma faixa favorita como decoração personalizada para a sua casa, com qualidade de galeria.</p>
+                    </figcaption>
+                </figure>
+<!--
+                <figure class="gallery-item">
+                    <img src="Luxurious-Executive Office-with-Skyline-waveform-reflection.jpg" alt="Luxurious executive CEO office with city skyline e large-format waveform print">
+                    <figcaption class="gallery-info">
+                        <h3>Executive Offices &amp; Boardrooms</h3>
+                        <p>Make a bold architectural statement in executive suites with ultra-sharp 12,000px prints customized to match modern glass e skyline interiors.</p>
+                    </figcaption>
+                </figure>
+-->
+            </div>
+        </section>
+        
+        <section id="formats">
+            <h2>Formatos de Áudio, Vídeo e Imagem Suportados</h2>
+            <p class="section-subtitle">
+                O Audio-SWARM utiliza FFmpeg e Mutagen internamente para descodificar com precisão formatos de áudio sem perdas e comprimidos.
+            </p>
+
+            <div class="specs-box">
+                <div class="spec-item">
+                    <h4>Formatos de Áudio Suportados</h4>
+                    <p>MP3, FLAC, WAV, AIFF / AIF, M4A / AAC, OGG / OGA, e OPUS.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>Formatos de Imagem e Exportação</h4>
+                    <p>Suporta ficheiros de imagem PNG, SVG, PDF, WebP (com transparência alfa completa) e JPG / JPEG.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>Contentores de Vídeo (Beta)</h4>
+                    <p>Suporta a anexação de cartazes em lote a ficheiros MP4, M4V e MKV.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>Opções de Saída Flexíveis</h4>
+                    <p>Incorpore a arte da forma de onda no ficheiro de áudio, guarde-a junto do ficheiro ou exporte imagens independentes.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>Fundos Personalizados</h4>
+                    <p>Escolha uma cor de fundo ou importe a sua própria imagem para utilizar como fundo da arte da forma de onda.</p>
+                </div>               
+                <div class="spec-item">
+                    <h4>Arte Pronta para Impressão</h4>
+                    <p>Crie arte de formas de onda em resolução ultra-alta e imagens vetoriais para impressão em grande formato e resultados de qualidade.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="install">
+            <h2>Guia de Instalação Rápida</h2>
+            <p class="section-subtitle">
+                O Audio-SWARM funciona com <a href="https://www.python.org/" target="_blank">Python 3.12+</a> e requer <a href="https://www.ffmpeg.org/download.html" target="_blank">FFmpeg</a> instalado no seu sistema.
+            </p>
+
+            <div class="install-card">
+                <h3>1. Instalar as Bibliotecas Python Necessárias</h3>
+                <p>Depois de instalar <a href="https://www.python.org/" target="_blank">Python 3.12+</a> e <a href="https://www.ffmpeg.org/download.html" target="_blank">FFmpeg</a>, instale as quatro dependências necessárias através do terminal ou da linha de comandos:</p>
+                <pre><code>pip install numpy matplotlib pillow mutagen</code></pre>
+
+                <h3>2. Transferir e Iniciar</h3>
+                <p>Transfira e extraia o <a href="https://github.com/PatLabGit/Audio-SWARM/releases/">arquivo ZIP do Audio-SWARM</a>, depois inicie a aplicação através do atalho do seu sistema operativo ou execute:</p>
+                <pre><code>python3 main.py</code></pre>
+                <p>Precisa de instruções específicas para Ubuntu/Linux Mint, Windows 10/11 ou macOS? Consulte o <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank">Guia de Instalação e Configuração no GitHub</a>.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p><strong>Audio-SWARM</strong> — Criado por Patrice Laborda • Licenciado ao abrigo da GNU AGPLv3</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank" >Repositório no GitHub</a> •
+            <a href="https://github.com/PatLabGit/Audio-SWARM/issues" target="_blank">Comunicar um Erro</a>
+        </p>
+    </footer>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close" title="Fechar">&times;</span>
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="">
+            <p id="lightbox-caption" class="lightbox-caption"></p>
+        </div>
+    </div>
+    <script>
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        document.querySelectorAll('.gallery-item img, .screenshot-wrapper img').forEach(img => {
+            img.addEventListener('click', () => {
+                lightboxImg.src = img.src;
+                lightboxImg.alt = img.alt;
+                lightboxCaption.textContent = img.alt;
+                lightbox.classList.add('active');
+            });
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+
+    (() => {
+        const dropdown = document.getElementById('langDropdown');
+        if (!dropdown) return;
+
+        const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+        const links = dropdown.querySelectorAll('.lang-menu a');
+
+        links.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === currentFile) {
+                link.classList.add('active');
+                const code = link.querySelector('small')?.textContent?.trim();
+                const badge = dropdown.querySelector('.lang-code');
+                if (code && badge) badge.textContent = code;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target)) dropdown.removeAttribute('open');
+        });
+    })();
+   </script>
+
+</body>
+</html>

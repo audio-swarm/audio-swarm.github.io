@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio-SWARM | Gratis audiogolfvormgenerator & tool voor albumhoezen in bulk</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="alternate" hreflang="en" href="https://audio-swarm.github.io">
+    <link rel="alternate" hreflang="fr" href="https://audio-swarm.github.io/fr.html">
+    <link rel="alternate" hreflang="nl" href="https://audio-swarm.github.io/nl.html">
+    <meta name="description" content="Audio-SWARM is een gratis, open-source desktopapplicatie voor het maken van horizontale, verticale en cirkelvormige audiogolfvormillustraties in hoge resolutie en het in bulk insluiten van albumhoezen in MP3-, FLAC-, WAV- en M4A-bestanden.">
+    <meta name="keywords" content="audio waveform generator, circular waveform maker, sound wave art, bulk album artwork embedder, MP3 cover art batch tool, open source audio visualizer, Audio-SWARM">
+    <meta name="author" content="Patrice Laborda">
+
+    <!-- Open Graph / Social Media Preview -->
+    <meta property="og:title" content="Audio-SWARM — Audiogolfvormillustraties en generator voor albumhoezen in bulk">
+    <meta property="og:description" content="Zet muziektracks om in horizontale, verticale en cirkelvormige golfvormillustraties tot 12.000 pixels en sluit albumhoezen in bulk in je audiobibliotheek in.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://audio-swarm.github.io">
+    <meta property="og:image" content="https://audio-swarm.github.io/app-screenshot.jpg">
+
+    <style>
+        :root {
+            --bg-dark: #1e2024;
+            --bg-panel: #282b30;
+            --bg-card: #31353b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-orange: #f97316;
+            --accent-yellow: #eab308;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --border-color: #3f444c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--accent-orange);
+            text-decoration: none;
+        }
+
+        /* Navigation */
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+        }
+
+        .nav-logo {
+            height: 36px;
+            width: auto;
+            display: block;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--accent-orange), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent-orange);
+        }
+
+        .btn-nav {
+            background-color: var(--accent-green);
+            color: #fff !important;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-nav:hover {
+            opacity: 0.9;
+        }
+
+        /* Hero Section */
+        .hero {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 4rem 5% 3rem;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(249, 115, 22, 0.15);
+            color: var(--accent-orange);
+            border: 1px solid rgba(249, 115, 22, 0.4);
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero p {
+            max-width: 760px;
+            margin: 0 auto 2rem;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+        }
+
+        .cta-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+            color: #fff;
+            padding: 0.9rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.9rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #3c4149;
+        }
+
+        .screenshot-wrapper {
+            background-color: var(--bg-panel);
+            padding: 0.75rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .screenshot-wrapper img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .caption {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Sections */
+        section {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 3.5rem 5%;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+        }
+
+        /* Feature Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.75rem;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent-yellow);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 1rem;
+        }
+
+        .card ul {
+            list-style-position: inside;
+            color: var(--text-main);
+            font-size: 0.92rem;
+        }
+
+        .card li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Formats & Specs */
+        .specs-box {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .spec-item h4 {
+            color: var(--accent-orange);
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .spec-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Install Steps */
+        .install-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2rem;
+        }
+
+        code {
+            background-color: #141518;
+            color: #38bdf8;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: "Fira Code", Consolas, monospace;
+            font-size: 0.9rem;
+        }
+
+        pre {
+            background-color: #141518;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 0.75rem 0 1.25rem;
+            border: 1px solid var(--border-color);
+        }
+
+        footer {
+            background-color: var(--bg-panel);
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            padding: 2.5rem 5%;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 3rem;
+        }
+         /* Gallery Section */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-orange);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            background-color: #141518;
+        }
+
+        .gallery-info {
+            padding: 1.15rem;
+        }
+
+        .gallery-info h3 {
+            font-size: 1.05rem;
+            color: var(--accent-yellow);
+            margin-bottom: 0.35rem;
+        }
+
+        .gallery-info p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Hero Logo */
+        .hero-logo {
+            max-width: 380px;
+            width: 100%;
+            height: auto;
+            margin: 0 auto 1.5rem;
+            display: block;
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+        }
+
+        /* Click-to-Zoom Lightbox */
+        .gallery-item img,
+        .screenshot-wrapper img {
+            cursor: zoom-in;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background-color: rgba(15, 17, 20, 0.92);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            cursor: zoom-out;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            max-width: 92vw;
+            max-height: 88vh;
+            text-align: center;
+        }
+
+        .lightbox-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--border-color);
+        }
+
+        .lightbox-caption {
+            color: var(--text-main);
+            margin-top: 0.85rem;
+            font-size: 1rem;
+        }
+
+        .lightbox-close {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.75rem;
+            color: #fff;
+            font-size: 2.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        /* Mobile Header Fix */
+        @media (max-width: 820px) {
+            header {
+                justify-content: center;
+                padding: 0.85rem 4%;
+                gap: 0.75rem;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.65rem 1rem;
+                width: 100%;
+            }
+
+            nav a {
+                font-size: 0.88rem;
+            }
+
+            .btn-nav {
+                padding: 0.45rem 0.9rem;
+                font-size: 0.88rem;
+            }
+        }
+            /* Modern Language Dropdown */
+        .lang-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .lang-dropdown summary {
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.38rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        
+        .lang-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        .lang-dropdown summary:hover,
+        .lang-dropdown[open] summary {
+            border-color: var(--accent-orange);
+        }
+        
+        .lang-dropdown .lang-code {
+            color: var(--accent-orange);
+        }
+        
+        .lang-dropdown .chevron {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+        
+        .lang-dropdown[open] .chevron {
+            transform: rotate(180deg);
+        }
+        
+        .lang-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 0.5rem);
+            min-width: 260px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.25rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            z-index: 1000;
+        }
+        
+        .lang-menu a {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.45rem 0.65rem;
+            border-radius: 5px;
+            font-size: 0.83rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        
+        .lang-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+        }
+        
+        .lang-menu a.active {
+            background-color: rgba(255, 140, 0, 0.12);
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+        
+        .lang-menu a small {
+            font-size: 0.7rem;
+            opacity: 0.65;
+        }
+
+    </style>
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Audio-SWARM",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "Audio Visualization & Metadata Editor",
+      "operatingSystem": "Linux, Windows, macOS",
+      "softwareRequirements": "Python 3.12+, FFmpeg",
+      "license": "https://gnu.org",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Patrice Laborda"
+      },
+      "url": "https://audio-swarm.github.io",
+      "downloadUrl": "https://github.com/PatLabGit/Audio-SWARM/releases/",
+      "codeRepository": "https://github.com/PatLabGit/Audio-SWARM/",
+      "screenshot": "https://audio-swarm.github.io/app-screenshot.jpg",
+      "image": "https://audio-swarm.github.io/logo.png",
+      "inLanguage": ["en", "fr", "de", "es", "pt", "it", "nl", "uk", "ja", "ko", "zh"],
+      "description": "Audio-SWARM is a free, open-source desktop application for creating high-resolution horizontal, vertical, en circular audio waveform artwork en batch embedding album covers into MP3, FLAC, WAV, en M4A files."
+    }
+    </script>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="brand">
+            <img src="logo.png" alt="Audio-SWARM-pictogram" class="nav-logo">
+            <span class="logo">Audio-SWARM</span>
+        </a>
+        <nav>
+            <a href="#features">Functies</a>
+            <a href="#gallery">Voorbeelden</a>
+            <a href="#prints">Printpresentatie</a>
+            <a href="#formats">Ondersteunde formaten</a>
+            <a href="#install">Snelle installatie</a>
+            <a href="https://github.com/PatLabGit/Audio-SWARM/releases" target="_blank" class="btn-nav">Downloaden via GitHub</a>
+            <details class="lang-dropdown" id="langDropdown">
+                <summary aria-label="Taal selecteren">
+                    <span>🌐</span>
+                    <span class="lang-code">NL</span>
+                    <span class="chevron">▼</span>
+                </summary>
+                <div class="lang-menu" role="menu">
+                    <a href="index.html">English <small>EN</small></a>
+                    <a href="fr.html">Français <small>FR</small></a>
+                    <a href="de.html">Deutsch <small>DE</small></a>
+                    <a href="es.html">Español <small>ES</small></a>
+                    <a href="pt.html">Português <small>PT</small></a>
+                    <a href="it.html">Italiano <small>IT</small></a>
+                    <a href="nl.html" class="active">Nederlands <small>NL</small></a>
+                    <a href="uk.html">Українська <small>UK</small></a>
+                    <a href="ja.html">日本語 <small>JA</small></a>
+                    <a href="ko.html">한국어 <small>KO</small></a>
+                    <a href="zh.html">简体中文 <small>ZH</small></a>
+                    <a href="tw.html">繁體中文 <small>TW</small></a>
+                </div>
+            </details>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero & Download -->
+        <section class="hero">
+            <img src="logo.png" alt="Audio-SWARM-logo" class="hero-logo">
+            <span class="badge">Open source • Linux, Windows en macOS • AGPL-3.0</span>
+            <h1>Maak van je muziek golfvormillustraties in hoge resolutie</h1>
+            <p>
+                <strong>Audio-SWARM</strong> is een gratis desktopapplicatie voor het maken van aangepaste horizontale, verticale en cirkelvormige geluidsgolfillustraties en het in bulk rechtstreeks insluiten van albumhoezen in je audiobestanden.
+            </p>
+            <div class="cta-group">
+                <a href="https://github.com/PatLabGit/Audio-SWARM/releases/download/Alpha-0.7-Thalia/Audio-SWARM-Alpha-0.7-Thalia.zip" class="btn-primary">⬇ Audio-SWARM downloaden (ZIP)</a>
+                <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank" class="btn-secondary">Broncode bekijken op GitHub</a>
+            </div>
+
+            <div class="screenshot-wrapper">
+                <img src="audio-swarm-waveform-maker.jpg" alt="Audio-SWARM-interface met donker thema, golfvormgenerator en voorbeeldweergave">
+                <p class="caption">Audio-SWARM-werkruimte voor golfvormen met voorbeeldweergave, sinusvormige instellingen en batchverwerking van mappen.</p>
+            </div>
+        </section>
+        
+        <section id="gallery">
+            <h2>Voorbeelden van golfvormillustraties</h2>
+            <p class="section-subtitle">
+                Rechtstreeks gegenereerd met Audio-SWARM, met aangepaste kleurverlopen, piekvormen en exportinstellingen voor hoge resolutie.
+            </p>
+
+            <div class="gallery-grid">
+                   <figure class="gallery-item">
+                    <img src="example-waveform-peak.png" alt="Horizontale audiogolfvorm met kleurverloop en pieken, gegenereerd met Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Golfvorm met kleurverloop en lollyvormige pieken</h3>
+                        <p>Stereopieken in hoge resolutie, met vloeiende lollyvormige pieken en dunne stelen.</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="example-horizontal.png" alt="Horizontale audiogolfvorm met kleurverloop, gegenereerd met Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Horizontale golf met kleurverloop</h3>
+                        <p>Stereopieken in hoge resolutie, met vloeiende meerkleurige kleurverlopen.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-vertical.png" alt="Verticale stromingsvisualisatie van audio, gemaakt met Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Verticale stromingssegmenten</h3>
+                        <p>Opvallende verticale pieksegmenten, ideaal voor moderne albumhoezen en posters.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-circular.png" alt="Cirkelvormige golfvorm met radiaal spectrum, gegenereerd met Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Cirkelvormig en radiaal spectrum</h3>
+                        <p>Geometrische cirkelgolf, geëxporteerd met een transparante achtergrond voor vinylhoezen of video-overlays.</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="example-circular-both-way.png" alt="Cirkelvormige radiale golfvorm naar binnen en buiten, gegenereerd met Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Cirkelvormige golfvorm naar binnen en buiten</h3>
+                        <p>Geometrische cirkelvormige golfvorm met tekenoptie naar binnen en buiten voor albumoverlays.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-album.jpg" alt="Minimalistische cirkelvormige golfvorm, gegenereerd met Audio-SWARM">
+                    <figcaption class="gallery-info">
+                        <h3>Cirkelvormige golfvorm in een mediaspeler</h3>
+                        <p>Geometrische, minimalistische cirkelvormige golfvorm die rechtstreeks in een nummer is ingesloten en als albumillustratie wordt weergegeven in Celluloid.</p>
+                    </figcaption>
+                </figure>
+                
+            </div>
+        </section>
+        
+        <section id="features">
+            <h2>Alles wat je nodig hebt voor audiovisualisatie en albumillustraties</h2>
+            <p class="section-subtitle">
+                Of je nu een hoesontwerp maakt voor één release of duizenden tracks organiseert, Audio-SWARM automatiseert de volledige workflow.
+            </p>
+
+            <div class="grid-2">
+                <article class="card">
+                    <h3>1. Audiogolfvormmaker</h3>
+                    <p>Zet audiotracks om in scherpe horizontale of verticale golfvormafbeeldingen, met volledige controle over kleuren, kleurverlopen, afstand tussen stelen en piekvormen.</p>
+                    <ul>
+                        <li><strong>Ultrahoge resolutie:</strong> Exporteer afbeeldingen tot 12.000 pixels breed voor 4K-schermen en grootformaatdrukwerk.</li>
+                        <li><strong>Unieke verticale stroming:</strong> Geef audiopieken weer als vloeiende verticale segmenten voor moderne visuele ontwerpen.</li>
+                        <li><strong>Recursieve batchmodus:</strong> Verwerk volledige mappen en submappen met behoud van je mappenstructuur.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>2. Cirkelvormige golfvormgenerator</h3>
+                    <p>Maak geometrische, cirkelvormige audiovisualisaties met transparante achtergronden, klaar om op posters, vinyllabels of video-overlays te plaatsen.</p>
+                    <ul>
+                        <li><strong>Drie verschillende modi:</strong> Cirkelvormige golfvorm, radiaal spectrum en minimalistische cirkelvormige golfvorm.</li>
+                        <li><strong>Richtingsregeling:</strong> Laat pieken naar buiten, naar binnen of in beide richtingen uitzetten, met instelbare binnenradius en rotatie.</li>
+                        <li><strong>Livevoorbeeld:</strong> Stel amplitude, gevoeligheid en lijndikte nauwkeurig af vóór de bulksgewijze export.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>3. Albumillustraties in bulk koppelen</h3>
+                    <p>Bewerk muzie metadata niet langer track voor track. Plaats je audiobestanden en hoesafbeeldingen in één map en sluit binnen enkele seconden illustraties in je volledige bibliotheek in.</p>
+                    <ul>
+                        <li><strong>Automatisch koppelen:</strong> Koppelt afbeeldingen achtereenvolgens aan audiobestanden op basis van de bestandsnaamvolgorde.</li>
+                        <li><strong>Slimme conversie:</strong> Past afbeeldingen automatisch aan en vult transparante achtergronden met de door jou gekozen kleur.</li>
+                        <li><strong>Oorspronkelijke bestandsnamen behouden:</strong> Werkt ingesloten tags netjes bij zonder je bestanden een andere naam te geven.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>4. Videoposter (experimenteel)</h3>
+                    <p>Geef je videocollecties een herkenbare visuele identiteit door aangepaste posterillustraties in één batch in meerdere bestanden in te sluiten.</p>
+                    <ul>
+                        <li><strong>Posters in bulk insluiten:</strong> Koppelt posterafbeeldingen automatisch aan MP4-, M4V- en MKV-videobestanden.</li>
+                        <li><strong>Slimme achtergrondvulling:</strong> Past afbeeldingen aan en gebruikt aangepaste achtergrondkleuren wanneer transparantie niet wordt ondersteund.</li>
+                        <li><strong>Behoudt oorspronkelijke namen:</strong> Werkt videobestanden rechtstreeks bij zonder ongewenste achtervoegsels aan bestandsnamen toe te voegen.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>5. Meertalige interface en geïntegreerde helpfunctie</h3>
+                    <p>Ontworpen voor makers wereldwijd, met ingebouwde offline documentatie die automatisch wordt aangepast aan de gekozen interfacetaal.</p>
+                    <ul>
+                        <li><strong>12 interfacetalen:</strong> Schakel zonder opnieuw op te starten tussen Engels, Frans, Duits, Spaans, Portugees, Italiaans, Nederlands, Oekraïens, Japans, Koreaans en Chinees.</li>
+                        <li><strong>Offline helpcentrum:</strong> Bekijk geïllustreerde handleidingen en uitleg over instellingen rechtstreeks in de app, zonder internetverbinding.</li>
+                        <li><strong>Gesynchroniseerde documentatie:</strong> Helppagina’s en visuele voorbeelden worden automatisch bijgewerkt wanneer je van taal verandert.</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>6. Workflow met slepen en neerzetten</h3>
+                    <p>Sla omslachtige bestandsvensters over en ga direct aan de slag met illustraties in een snelle, gestroomlijnde desktopwerkomgeving.</p>
+                    <ul>
+                        <li><strong>Bestanden en mappen direct neerzetten:</strong> Sleep afzonderlijke audiotracks of volledige muziekmappen rechtstreeks naar een willekeurig werkruimtetabblad.</li>
+                        <li><strong>Volledige padondersteuning:</strong> Verwerkt probleemloos complexe mapstructuren en mapnamen met spaties.</li>
+                        <li><strong>Eén uniforme studiostijl:</strong> Consistente knoppen, livevoorbeelden en aangepaste kleurkiezers in alle tools.</li>
+                    </ul>
+                </article>
+
+            </div>
+        </section>
+
+        <section id="prints">
+            <h2>Grootformaatprints en interieurdecoratie</h2>
+            <p class="section-subtitle">
+                Met exportresoluties tot 12.000 pixels maakt Audio-SWARM van favoriete nummers, toespraken of herkenbare merksoundscapes wandkunst van galeriekwaliteit.
+            </p>
+
+            <div class="gallery-grid">
+                <figure class="gallery-item">
+                    <img src="Spa-and-Fitness-Wellness-Studio-Waveform-Art.jpg" alt="Wellnessstudio met spa- en fitnessruimte, versierd met rustige golfvormkunst">
+                    <figcaption class="gallery-info">
+                        <h3>Fitnessstudio’s, yogalounges en spa’s</h3>
+                        <p>Combineer rustige cirkelvormige geluidsgolven met kalmerende kleurverlopen voor een rustgevend visueel ritme in wellness- en meditatieruimtes.</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="Luxury-Corridor-with-Vibrant-Audio-Art.jpg" alt="Cirkelvormige geluidsgolfkunst en horizontale audiogolfvorm als grootformaatwandprint">
+                    <figcaption class="gallery-info">
+                        <h3>Moderne kantoren en werkruimtes</h3>
+                        <p>Brede panoramische golfvormillustraties, afgedrukt op 12.000 pixels voor haarscherpe details op vergaderwanden.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="Starry-Cosmic-Waveform-Frame-Living-Room.jpg" alt="Ingelijste cirkelvormige audiogolfvormkunst in een privélounge">
+                    <figcaption class="gallery-info">
+                        <h3>Boetiekhotels en lounges</h3>
+                        <p>Aangepaste cirkelvormige spectrumprints, afgestemd op de kleurenpaletten en sfeer van de ruimte.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-luxury-hotel-with-audio-waveform.jpg" alt="Ingelijste horizontale golfvormposter in de lobby van een luxehotel">
+                    <figcaption class="gallery-info">
+                        <h3>Hotellobby’s en openbare ruimtes</h3>
+                        <p>Verander herkenbare welkomstmuziek of lokale soundscapes in opvallende architecturale kunst op groot formaat, met aangepaste kleuren.</p>
+                    </figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="Rainbow-Waveforms-in-a-Cozy-Cafe.jpg" alt="Ingelijste regenboogkleurige audiogolfvormen in een gezellig café- en restaurantinterieur">
+                    <figcaption class="gallery-info">
+                        <h3>Restaurants, cafés en cocktailbars</h3>
+                        <p>Verander de kenmerkende afspeellijst van een locatie of een favoriete jazztrack in unieke akoestische wandkunst die past bij warme restaurant- en lounge-interieurs.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="Cozy-Bedroom-with-Rainbow-Circular-Art-Waveform.jpg" alt="Gezellige slaapkamer met regenboogkleurige cirkelvormige golfvormkunst boven het bed">
+                    <figcaption class="gallery-info">
+                        <h3>Moderne slaapkamers en woonruimtes</h3>
+                        <p>Vereeuwig een openingsdanslied, een betekenisvolle spraakmemo of een favoriete track als persoonlijke woondecoratie van galeriekwaliteit.</p>
+                    </figcaption>
+                </figure>
+<!--
+                <figure class="gallery-item">
+                    <img src="Luxurious-Executive Office-with-Skyline-waveform-reflection.jpg" alt="Luxe directiekantoor met skyline en golfvormprint op groot formaat">
+                    <figcaption class="gallery-info">
+                        <h3>Directiekantoren en bestuurskamers</h3>
+                        <p>Maak een krachtig architecturaal statement in directiekantoren met haarscherpe prints van 12.000 pixels, afgestemd op moderne glazen interieurs en skylines.</p>
+                    </figcaption>
+                </figure>
+-->
+            </div>
+        </section>
+        
+        <section id="formats">
+            <h2>Ondersteunde audio-, video- en afbeeldingsformaten</h2>
+            <p class="section-subtitle">
+                Audio-SWARM gebruikt FFmpeg en Mutagen op de achtergrond om lossless en gecomprimeerde audioformaten nauwkeurig te decoderen.
+            </p>
+
+            <div class="specs-box">
+                <div class="spec-item">
+                    <h4>Ondersteunde audioformaten</h4>
+                    <p>MP3, FLAC, WAV, AIFF / AIF, M4A / AAC, OGG / OGA, en OPUS.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>Afbeeldings- en exportformaten</h4>
+                    <p>Ondersteunt PNG-, SVG-, PDF- en WebP-bestanden (met volledige alfatransparantie), evenals JPG- en JPEG-afbeeldingen.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>Videoformaten (bèta)</h4>
+                    <p>Posters kunnen in bulk worden toegevoegd aan MP4-, M4V- en MKV-bestanden.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>Flexibele uitvoeropties</h4>
+                    <p>Sluit golfvormillustraties in het audiobestand in, sla ze ernaast op of exporteer ze als afzonderlijke afbeeldingen.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>Aangepaste achtergronden</h4>
+                    <p>Kies een achtergrondkleur of importeer je eigen afbeelding als achtergrond voor je golfvormillustratie.</p>
+                </div>               
+                <div class="spec-item">
+                    <h4>Illustraties klaar voor drukwerk</h4>
+                    <p>Maak golfvormillustraties in ultrahoge resolutie en vectorafbeeldingen voor hoogwaardig grootformaatdrukwerk.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="install">
+            <h2>Snelle installatiehandleiding</h2>
+            <p class="section-subtitle">
+                Audio-SWARM draait op <a href="https://www.python.org/" target="_blank">Python 3.12+</a> en vereist <a href="https://www.ffmpeg.org/download.html" target="_blank">FFmpeg</a> die op je systeem is geïnstalleerd.
+            </p>
+
+            <div class="install-card">
+                <h3>1. Vereiste Python-bibliotheken installeren</h3>
+                <p>Na de installatie van <a href="https://www.python.org/" target="_blank">Python 3.12+</a> en <a href="https://www.ffmpeg.org/download.html" target="_blank">FFmpeg</a> installeer je de vier vereiste afhankelijkheden via de terminal of opdrachtprompt:</p>
+                <pre><code>pip install numpy matplotlib pillow mutagen</code></pre>
+
+                <h3>2. Downloaden en starten</h3>
+                <p>Download en extract the <a href="https://github.com/PatLabGit/Audio-SWARM/releases/">Audio-SWARM ZIP-archief</a>, then launch using your operating system's shortcut or run:</p>
+                <pre><code>python3 main.py</code></pre>
+                <p>Heb je platformspecifieke instructies nodig voor Ubuntu/Linux Mint, Windows 10/11 of macOS? Lees dan de volledige <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank">installatie- en configuratiehandleiding op GitHub</a>.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p><strong>Audio-SWARM</strong> — Gemaakt door Patrice Laborda • Uitgebracht onder de GNU AGPLv3-licentie</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank">GitHub-repository</a> •
+            <a href="https://github.com/PatLabGit/Audio-SWARM/issues" target="_blank">Een bug melden</a>
+        </p>
+    </footer>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close" title="Sluiten">&times;</span>
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="">
+            <p id="lightbox-caption" class="lightbox-caption"></p>
+        </div>
+    </div>
+    <script>
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        document.querySelectorAll('.gallery-item img, .screenshot-wrapper img').forEach(img => {
+            img.addEventListener('click', () => {
+                lightboxImg.src = img.src;
+                lightboxImg.alt = img.alt;
+                lightboxCaption.textContent = img.alt;
+                lightbox.classList.add('active');
+            });
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+
+    (() => {
+        const dropdown = document.getElementById('langDropdown');
+        if (!dropdown) return;
+
+        const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+        const links = dropdown.querySelectorAll('.lang-menu a');
+
+        links.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === currentFile) {
+                link.classList.add('active');
+                const code = link.querySelector('small')?.textContent?.trim();
+                const badge = dropdown.querySelector('.lang-code');
+                if (code && badge) badge.textContent = code;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target)) dropdown.removeAttribute('open');
+        });
+    })();
+   </script>
+
+</body>
+</html>

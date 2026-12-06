@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio-SWARM | 免费音频波形生成器与批量专辑封面工具</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="alternate" hreflang="en" href="https://audio-swarm.github.io">
+    <link rel="alternate" hreflang="fr" href="https://audio-swarm.github.io/fr.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://audio-swarm.github.io/zh.html">
+    <meta name="description" content="Audio-SWARM 是一款免费开源桌面应用程序，可创建高分辨率水平、垂直和圆形音频波形图，并批量将专辑封面嵌入 MP3、FLAC、WAV 和 M4A 文件。">
+    <meta name="keywords" content="音频波形生成器, 圆形波形制作工具, 声波艺术, 批量嵌入专辑封面, MP3 封面批量工具, 开源音频可视化工具, Audio-SWARM">
+    <meta name="author" content="Patrice Laborda">
+
+    <!-- Open Graph / Social Media Preview -->
+    <meta property="og:title" content="Audio-SWARM — 音频波形艺术与专辑封面批量生成工具">
+    <meta property="og:description" content="将音乐曲目转换为最高 12,000 像素的高分辨率水平、垂直和圆形波形图，并将封面批量嵌入音频库。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://audio-swarm.github.io">
+    <meta property="og:image" content="https://audio-swarm.github.io/app-screenshot.jpg">
+
+    <style>
+        :root {
+            --bg-dark: #1e2024;
+            --bg-panel: #282b30;
+            --bg-card: #31353b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-orange: #f97316;
+            --accent-yellow: #eab308;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --border-color: #3f444c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--accent-orange);
+            text-decoration: none;
+        }
+
+        /* Navigation */
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+        }
+
+        .nav-logo {
+            height: 36px;
+            width: auto;
+            display: block;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--accent-orange), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent-orange);
+        }
+
+        .btn-nav {
+            background-color: var(--accent-green);
+            color: #fff !important;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-nav:hover {
+            opacity: 0.9;
+        }
+
+        /* Hero Section */
+        .hero {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 4rem 5% 3rem;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(249, 115, 22, 0.15);
+            color: var(--accent-orange);
+            border: 1px solid rgba(249, 115, 22, 0.4);
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero p {
+            max-width: 760px;
+            margin: 0 auto 2rem;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+        }
+
+        .cta-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+            color: #fff;
+            padding: 0.9rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.9rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #3c4149;
+        }
+
+        .screenshot-wrapper {
+            background-color: var(--bg-panel);
+            padding: 0.75rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .screenshot-wrapper img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .caption {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Sections */
+        section {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 3.5rem 5%;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+        }
+
+        /* Feature Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.75rem;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent-yellow);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 1rem;
+        }
+
+        .card ul {
+            list-style-position: inside;
+            color: var(--text-main);
+            font-size: 0.92rem;
+        }
+
+        .card li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Formats & Specs */
+        .specs-box {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .spec-item h4 {
+            color: var(--accent-orange);
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .spec-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Install Steps */
+        .install-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2rem;
+        }
+
+        code {
+            background-color: #141518;
+            color: #38bdf8;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: "Fira Code", Consolas, monospace;
+            font-size: 0.9rem;
+        }
+
+        pre {
+            background-color: #141518;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 0.75rem 0 1.25rem;
+            border: 1px solid var(--border-color);
+        }
+
+        footer {
+            background-color: var(--bg-panel);
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            padding: 2.5rem 5%;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 3rem;
+        }
+         /* Gallery Section */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-orange);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            background-color: #141518;
+        }
+
+        .gallery-info {
+            padding: 1.15rem;
+        }
+
+        .gallery-info h3 {
+            font-size: 1.05rem;
+            color: var(--accent-yellow);
+            margin-bottom: 0.35rem;
+        }
+
+        .gallery-info p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Hero Logo */
+        .hero-logo {
+            max-width: 380px;
+            width: 100%;
+            height: auto;
+            margin: 0 auto 1.5rem;
+            display: block;
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+        }
+
+        /* Click-to-Zoom Lightbox */
+        .gallery-item img,
+        .screenshot-wrapper img {
+            cursor: zoom-in;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background-color: rgba(15, 17, 20, 0.92);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            cursor: zoom-out;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            max-width: 92vw;
+            max-height: 88vh;
+            text-align: center;
+        }
+
+        .lightbox-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--border-color);
+        }
+
+        .lightbox-caption {
+            color: var(--text-main);
+            margin-top: 0.85rem;
+            font-size: 1rem;
+        }
+
+        .lightbox-close {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.75rem;
+            color: #fff;
+            font-size: 2.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        /* Mobile Header Fix */
+        @media (max-width: 820px) {
+            header {
+                justify-content: center;
+                padding: 0.85rem 4%;
+                gap: 0.75rem;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.65rem 1rem;
+                width: 100%;
+            }
+
+            nav a {
+                font-size: 0.88rem;
+            }
+
+            .btn-nav {
+                padding: 0.45rem 0.9rem;
+                font-size: 0.88rem;
+            }
+        }
+            /* Modern Language Dropdown */
+        .lang-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .lang-dropdown summary {
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.38rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        
+        .lang-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        .lang-dropdown summary:hover,
+        .lang-dropdown[open] summary {
+            border-color: var(--accent-orange);
+        }
+        
+        .lang-dropdown .lang-code {
+            color: var(--accent-orange);
+        }
+        
+        .lang-dropdown .chevron {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+        
+        .lang-dropdown[open] .chevron {
+            transform: rotate(180deg);
+        }
+        
+        .lang-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 0.5rem);
+            min-width: 260px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.25rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            z-index: 1000;
+        }
+        
+        .lang-menu a {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.45rem 0.65rem;
+            border-radius: 5px;
+            font-size: 0.83rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        
+        .lang-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+        }
+        
+        .lang-menu a.active {
+            background-color: rgba(255, 140, 0, 0.12);
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+        
+        .lang-menu a small {
+            font-size: 0.7rem;
+            opacity: 0.65;
+        }
+
+    </style>
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Audio-SWARM",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "Audio Visualization & Metadata Editor",
+      "operatingSystem": "Linux, Windows, macOS",
+      "softwareRequirements": "Python 3.12+, FFmpeg",
+      "license": "https://gnu.org",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Patrice Laborda"
+      },
+      "url": "https://audio-swarm.github.io",
+      "downloadUrl": "https://github.com/PatLabGit/Audio-SWARM/releases/",
+      "codeRepository": "https://github.com/PatLabGit/Audio-SWARM/",
+      "screenshot": "https://audio-swarm.github.io/app-screenshot.jpg",
+      "image": "https://audio-swarm.github.io/logo.png",
+      "inLanguage": ["en", "fr", "de", "es", "pt", "it", "nl", "uk", "ja", "ko", "zh"],
+      "description": "Audio-SWARM is a free, open-source desktop application for creating high-resolution horizontal, vertical, 和 circular audio waveform artwork 和 batch embedding album covers into MP3, FLAC, WAV, 和 M4A files."
+    }
+    </script>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="brand">
+            <img src="logo.png" alt="Audio-SWARM 图标" class="nav-logo">
+            <span class="logo">Audio-SWARM</span>
+        </a>
+        <nav>
+            <a href="#features">功能</a>
+            <a href="#gallery">示例</a>
+            <a href="#prints">印刷展示</a>
+            <a href="#formats">支持的格式</a>
+            <a href="#install">快速安装</a>
+            <a href="https://github.com/PatLabGit/Audio-SWARM/releases" target="_blank" class="btn-nav">从 GitHub 下载</a>
+            <details class="lang-dropdown" id="langDropdown">
+                <summary aria-label="选择语言">
+                    <span>🌐</span>
+                    <span class="lang-code">ZH</span>
+                    <span class="chevron">▼</span>
+                </summary>
+                <div class="lang-menu" role="menu">
+                    <a href="index.html">English <small>EN</small></a>
+                    <a href="fr.html">Français <small>FR</small></a>
+                    <a href="de.html">Deutsch <small>DE</small></a>
+                    <a href="es.html">Español <small>ES</small></a>
+                    <a href="pt.html">Português <small>PT</small></a>
+                    <a href="it.html">Italiano <small>IT</small></a>
+                    <a href="nl.html">Nederlands <small>NL</small></a>
+                    <a href="uk.html">Українська <small>UK</small></a>
+                    <a href="ja.html">日本語 <small>JA</small></a>
+                    <a href="ko.html">한국어 <small>KO</small></a>
+                    <a href="zh.html" class="active">简体中文 <small>ZH</small></a>
+                    <a href="tw.html">繁體中文 <small>TW</small></a>
+                </div>
+            </details>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero & Download -->
+        <section class="hero">
+            <img src="logo.png" alt="Audio-SWARM 标志" class="hero-logo">
+            <span class="badge">开源软件 • Linux、Windows 和 macOS • AGPL-3.0</span>
+            <h1>将音乐转化为高分辨率波形艺术作品</h1>
+            <p>
+                <strong>Audio-SWARM</strong> 是一款免费的桌面应用程序，可生成自定义水平、垂直和圆形声波艺术图，并将专辑封面批量直接嵌入音频文件。
+            </p>
+            <div class="cta-group">
+                <a href="https://github.com/PatLabGit/Audio-SWARM/releases/download/Alpha-0.7-Thalia/Audio-SWARM-Alpha-0.7-Thalia.zip" class="btn-primary">⬇ 下载 Audio-SWARM（ZIP）</a>
+                <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank" class="btn-secondary">在 GitHub 上查看源代码</a>
+            </div>
+
+            <div class="screenshot-wrapper">
+                <img src="audio-swarm-waveform-maker.jpg" alt="Audio-SWARM 深色主题界面，显示带预览功能的声波生成器">
+                <p class="caption">Audio-SWARM 声波工作区，包含预览、正弦波设置和文件夹批量处理功能。</p>
+            </div>
+        </section>
+        
+        <section id="gallery">
+            <h2>波形艺术作品示例</h2>
+            <p class="section-subtitle">
+                使用 Audio-SWARM 直接生成，可自定义颜色渐变、波峰形状和高分辨率导出设置。
+            </p>
+
+            <div class="gallery-grid">
+                   <figure class="gallery-item">
+                    <img src="example-waveform-peak.png" alt="使用 Audio-SWARM 生成的水平渐变音频波形及波峰">
+                    <figcaption class="gallery-info">
+                        <h3>渐变波形棒棒糖式波峰</h3>
+                        <p>高分辨率立体声波峰渲染，具有平滑的棒棒糖式波峰和纤细的连接线。</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="example-horizontal.png" alt="使用 Audio-SWARM 生成的水平渐变音频波形">
+                    <figcaption class="gallery-info">
+                        <h3>水平渐变波形</h3>
+                        <p>高分辨率立体声波峰渲染，采用平滑的多色渐变填充。</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-vertical.png" alt="使用 Audio-SWARM 创建的垂直流动音频可视化图">
+                    <figcaption class="gallery-info">
+                        <h3>垂直流动切片</h3>
+                        <p>独特的垂直波峰切片，非常适合现代专辑封面和海报。</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-circular.png" alt="使用 Audio-SWARM 生成的圆形径向频谱波形">
+                    <figcaption class="gallery-info">
+                        <h3>圆形波形与径向频谱</h3>
+                        <p>导出为透明背景的几何圆形波形，可用于黑胶唱片设计或视频叠加。</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="example-circular-both-way.png" alt="使用 Audio-SWARM 生成的向内和向外扩展的圆形径向波形">
+                    <figcaption class="gallery-info">
+                        <h3>向内与向外扩展的圆形波形</h3>
+                        <p>几何圆形波形，支持向内和向外绘制，可用于专辑封面叠加。</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-album.jpg" alt="使用 Audio-SWARM 生成的极简圆形波形">
+                    <figcaption class="gallery-info">
+                        <h3>媒体播放器中的圆形波形</h3>
+                        <p>将几何极简圆形波形直接嵌入歌曲，并在 Celluloid 中显示为专辑封面。</p>
+                    </figcaption>
+                </figure>
+                
+            </div>
+        </section>
+        
+        <section id="features">
+            <h2>音频可视化与封面设计所需的一切</h2>
+            <p class="section-subtitle">
+                无论是为单曲发行设计封面，还是整理数千首曲目，Audio-SWARM 都能自动化整个工作流程。
+            </p>
+
+            <div class="grid-2">
+                <article class="card">
+                    <h3>1. 声波生成器</h3>
+                    <p>将音频曲目转换为清晰的水平或垂直波形图，并全面控制颜色、渐变、连接线间距和波峰形状。</p>
+                    <ul>
+                        <li><strong>超高分辨率：</strong>导出宽度最高达 12,000 像素的图像，适用于 4K 显示屏和大幅面印刷。</li>
+                        <li><strong>独特的垂直流动效果：</strong>将音频波峰渲染为流动的垂直切片，打造现代视觉设计。</li>
+                        <li><strong>递归批量处理：</strong>处理整个文件夹及其子文件夹，同时保留原有目录结构。</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>2. 圆形波形生成器</h3>
+                    <p>创建几何圆形音频可视化图，支持透明背景，可直接用于海报、黑胶唱片标签或视频叠加。</p>
+                    <ul>
+                        <li><strong>三种不同模式：</strong>圆形波形、径向频谱和极简圆形波形。</li>
+                        <li><strong>方向控制：</strong>可将波峰向外、向内或双向扩展，并调整内半径和旋转角度。</li>
+                        <li><strong>实时预览：</strong>批量导出前可微调振幅、灵敏度和线条粗细。</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>3. 专辑封面批量关联工具</h3>
+                    <p>无需再逐首编辑音乐元数据。只需将音频文件和封面图片放在同一文件夹中，即可在数秒内为整个音乐库嵌入封面。</p>
+                    <ul>
+                        <li><strong>自动配对：</strong>按照文件名顺序，将图片依次匹配到音频文件。</li>
+                        <li><strong>智能转换：</strong>自动调整图片尺寸，并使用所选颜色填充透明背景。</li>
+                        <li><strong>保留原始文件名：</strong>直接更新嵌入标签，不会重命名文件。</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>4. 视频海报（实验功能）</h3>
+                    <p>通过一次批量处理，将自定义海报图嵌入多个视频文件，为视频合集打造统一、整洁的视觉风格。</p>
+                    <ul>
+                        <li><strong>批量嵌入海报：</strong>自动将海报图片与 MP4、M4V 和 MKV 视频文件配对。</li>
+                        <li><strong>智能背景填充：</strong>自动调整图片尺寸，并在不支持透明度时应用自定义背景颜色。</li>
+                        <li><strong>保留原始名称：</strong>直接更新视频文件，不添加多余的文件名后缀。</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>5. 多语言界面与内置帮助</h3>
+                    <p>面向全球创作者设计，内置离线文档会自动匹配您选择的界面语言。</p>
+                    <ul>
+                        <li><strong>12 种界面语言：</strong>无需重新启动，即可在英语、法语、德语、西班牙语、葡萄牙语、意大利语、荷兰语、乌克兰语、日语、韩语和中文之间切换。</li>
+                        <li><strong>离线帮助中心：</strong>无需联网，即可直接在应用程序中查看图文指南和设置说明。</li>
+                        <li><strong>同步文档：</strong>切换语言时，帮助页面和视觉示例会自动更新。</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <h3>6. 拖放工作流程</h3>
+                    <p>无需繁琐地浏览文件，使用快速、简洁的桌面工作区，直接开始创作。</p>
+                    <ul>
+                        <li><strong>即时拖放文件和文件夹：</strong>将单个音频曲目或整个音乐文件夹直接拖入任意工作区标签页。</li>
+                        <li><strong>完整路径支持：</strong>轻松处理复杂目录结构以及包含空格的文件夹名称。</li>
+                        <li><strong>统一工作室主题：</strong>所有工具均采用一致的按钮、实时预览和自定义颜色选择器。</li>
+                    </ul>
+                </article>
+
+            </div>
+        </section>
+
+        <section id="prints">
+            <h2>大幅面印刷与室内装饰</h2>
+            <p class="section-subtitle">
+                凭借最高 12,000 像素的导出分辨率，Audio-SWARM 可将喜爱的歌曲、演讲或品牌声音景观转化为画廊级墙面艺术作品。
+            </p>
+
+            <div class="gallery-grid">
+                <figure class="gallery-item">
+                    <img src="Spa-and-Fitness-Wellness-Studio-Waveform-Art.jpg" alt="以宁静波形艺术装饰的水疗与健身健康工作室">
+                    <figcaption class="gallery-info">
+                        <h3>健身工作室、瑜伽休息区与水疗中心</h3>
+                        <p>将宁静的圆形声波与柔和的色彩渐变相结合，为健康护理和冥想空间营造平和的视觉韵律。</p>
+                    </figcaption>
+                </figure>
+                
+                <figure class="gallery-item">
+                    <img src="Luxury-Corridor-with-Vibrant-Audio-Art.jpg" alt="圆形声波艺术与大幅面水平音频波形墙面装饰画">
+                    <figcaption class="gallery-info">
+                        <h3>现代办公室与工作空间</h3>
+                        <p>以 12,000 像素分辨率印制宽幅全景波形艺术作品，让会议室墙面上的细节依然清晰锐利。</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="Starry-Cosmic-Waveform-Frame-Living-Room.jpg" alt="私人休息室中装裱的圆形声波艺术作品">
+                    <figcaption class="gallery-info">
+                        <h3>精品酒店与休息区</h3>
+                        <p>定制圆形频谱印刷作品，可根据背景配色和空间氛围进行搭配。</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="example-luxury-hotel-with-audio-waveform.jpg" alt="豪华酒店大堂中装裱的水平流动波形海报">
+                    <figcaption class="gallery-info">
+                        <h3>酒店大堂与公共空间</h3>
+                        <p>将标志性的迎宾音乐或当地声音景观转化为色彩定制、引人注目的大幅面建筑艺术作品。</p>
+                    </figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="Rainbow-Waveforms-in-a-Cozy-Cafe.jpg" alt="温馨咖啡馆和餐厅内装裱的彩虹色音频波形作品">
+                    <figcaption class="gallery-info">
+                        <h3>餐厅、咖啡馆与鸡尾酒吧</h3>
+                        <p>将场所的标志性播放列表或喜爱的爵士乐曲转化为定制声学墙面艺术，与温馨的用餐区和休息区相得益彰。</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="Cozy-Bedroom-with-Rainbow-Circular-Art-Waveform.jpg" alt="舒适卧室，床头上方装饰着彩虹色圆形波形墙面艺术">
+                    <figcaption class="gallery-info">
+                        <h3>现代卧室与生活空间</h3>
+                        <p>将婚礼第一支舞的歌曲、有纪念意义的语音留言或喜爱的曲目，永久呈现为个性化的画廊级家居装饰。</p>
+                    </figcaption>
+                </figure>
+<!--
+                <figure class="gallery-item">
+                    <img src="Luxurious-Executive Office-with-Skyline-waveform-reflection.jpg" alt="Luxurious executive CEO office with city skyline 和 large-format waveform print">
+                    <figcaption class="gallery-info">
+                        <h3>高管办公室与董事会议室</h3>
+                        <p>Make a bold architectural statement in executive suites with ultra-sharp 12,000px prints customized to match modern glass 和 skyline interiors.</p>
+                    </figcaption>
+                </figure>
+-->
+            </div>
+        </section>
+        
+        <section id="formats">
+            <h2>支持的音频、视频与图像格式</h2>
+            <p class="section-subtitle">
+                Audio-SWARM 在底层使用 FFmpeg 和 Mutagen，准确解码无损及压缩音频格式。
+            </p>
+
+            <div class="specs-box">
+                <div class="spec-item">
+                    <h4>支持的音频格式</h4>
+                    <p>MP3, FLAC, WAV, AIFF / AIF, M4A / AAC, OGG / OGA, 和 OPUS.</p>
+                </div>
+                <div class="spec-item">
+                    <h4>图像与导出格式</h4>
+                    <p>支持 PNG、SVG、PDF、WebP（完整 Alpha 透明度）以及 JPG / JPEG 图像文件。</p>
+                </div>
+                <div class="spec-item">
+                    <h4>视频容器格式（测试版）</h4>
+                    <p>支持为 MP4、M4V 和 MKV 文件批量添加海报。</p>
+                </div>
+                <div class="spec-item">
+                    <h4>灵活的输出选项</h4>
+                    <p>可将波形艺术嵌入音频文件、保存为同目录文件，或导出为独立图像。</p>
+                </div>
+                <div class="spec-item">
+                    <h4>自定义背景</h4>
+                    <p>选择背景颜色，或导入自己的图像作为波形艺术作品的背景。</p>
+                </div>               
+                <div class="spec-item">
+                    <h4>适用于印刷的艺术作品</h4>
+                    <p>创建超高分辨率波形艺术作品和矢量图像，满足大幅面印刷需求并确保高品质效果。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="install">
+            <h2>快速安装指南</h2>
+            <p class="section-subtitle">
+                Audio-SWARM 运行于 <a href="https://www.python.org/" target="_blank">Python 3.12+</a>，并且需要安装 <a href="https://www.ffmpeg.org/download.html" target="_blank">FFmpeg</a>。
+            </p>
+
+            <div class="install-card">
+                <h3>1. 安装所需的 Python 库</h3>
+                <p>安装 <a href="https://www.python.org/" target="_blank">Python 3.12+</a> 和 <a href="https://www.ffmpeg.org/download.html" target="_blank">FFmpeg</a>后，通过终端或命令提示符安装以下四个必需的依赖项：</p>
+                <pre><code>pip install numpy matplotlib pillow mutagen</code></pre>
+
+                <h3>2. 下载并启动</h3>
+                <p>下载并解压 <a href="https://github.com/PatLabGit/Audio-SWARM/releases/">Audio-SWARM ZIP 压缩包</a>，然后使用操作系统提供的快捷方式启动，或运行以下命令：</p>
+                <pre><code>python3 main.py</code></pre>
+                <p>需要 Ubuntu/Linux Mint、Windows 10/11 或 macOS 的平台专属说明？请阅读完整的 <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank">GitHub 安装与设置指南</a>。</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p><strong>Audio-SWARM</strong> — 由 Patrice Laborda 创建 • 采用 GNU AGPLv3 许可证</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank" >GitHub 项目仓库</a> •
+            <a href="https://github.com/PatLabGit/Audio-SWARM/issues" target="_blank">报告错误</a>
+        </p>
+    </footer>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close" title="关闭">&times;</span>
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="">
+            <p id="lightbox-caption" class="lightbox-caption"></p>
+        </div>
+    </div>
+    <script>
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        document.querySelectorAll('.gallery-item img, .screenshot-wrapper img').forEach(img => {
+            img.addEventListener('click', () => {
+                lightboxImg.src = img.src;
+                lightboxImg.alt = img.alt;
+                lightboxCaption.textContent = img.alt;
+                lightbox.classList.add('active');
+            });
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+
+    (() => {
+        const dropdown = document.getElementById('langDropdown');
+        if (!dropdown) return;
+
+        const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+        const links = dropdown.querySelectorAll('.lang-menu a');
+
+        links.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === currentFile) {
+                link.classList.add('active');
+                const code = link.querySelector('small')?.textContent?.trim();
+                const badge = dropdown.querySelector('.lang-code');
+                if (code && badge) badge.textContent = code;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target)) dropdown.removeAttribute('open');
+        });
+    })();
+   </script>
+
+</body>
+</html>

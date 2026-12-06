@@ -614,12 +614,12 @@
             <details class="lang-dropdown" id="langDropdown">
                 <summary aria-label="Select language">
                     <span>🌐</span>
-                    <span class="lang-code">EN</span>
+                    <span class="lang-code">FR</span>
                     <span class="chevron">▼</span>
                 </summary>
                 <div class="lang-menu" role="menu">
                     <a href="index.html">English <small>EN</small></a>
-                    <a href="fr.html" class="active">Français <small>FR</small></a>
+                    <a href="fr.html">Français <small>FR</small></a>
                     <a href="de.html">Deutsch <small>DE</small></a>
                     <a href="es.html">Español <small>ES</small></a>
                     <a href="pt.html">Português <small>PT</small></a>
@@ -632,7 +632,6 @@
                     <a href="tw.html">繁體中文 <small>TW</small></a>
                 </div>
             </details>
-
         </nav>
     </header>
 
@@ -938,15 +937,31 @@
             if (e.key === 'Escape') closeLightbox();
         });
 
-    document.addEventListener('click', (e) => {
+
+    (() => {
         const dropdown = document.getElementById('langDropdown');
-        if (dropdown && !dropdown.contains(e.target)) {
-            dropdown.removeAttribute('open');
-        }
-    });
+        if (!dropdown) return;
+
+        const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+        const links = dropdown.querySelectorAll('.lang-menu a');
+
+        links.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === currentFile) {
+                link.classList.add('active');
+                const code = link.querySelector('small')?.textContent?.trim();
+                const badge = dropdown.querySelector('.lang-code');
+                if (code && badge) badge.textContent = code;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target)) dropdown.removeAttribute('open');
+        });
+    })();
+  </script>
+
 </script>
 
 </body>
 </html>
-
-
