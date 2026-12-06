@@ -1,5 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<url><loc>https://audio-swarm.github.io/</loc></url>
-<url><loc>https://audio-swarm.github.io/fr.html</loc></url>
+  <url>
+    <loc>https://audio-swarm.github.io/</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/fr.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/it.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/pt.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/es.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/de.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/nl.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/ja.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/ko.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/tw.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/zh.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/cb.html</loc>
+  </url>
+  <url>
+    <loc>https://audio-swarm.github.io/uk.html</loc>
+  </url>
 </urlset>
