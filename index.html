@@ -219,12 +219,122 @@
             border-radius: 8px;
             display: block;
         }
-
+        
         .caption {
             margin-top: 0.75rem;
             font-size: 0.9rem;
             color: var(--text-muted);
         }
+
+        /* Hero Screenshot Carousel */
+        .screenshot-carousel {
+            position: relative;
+            max-width: 960px;
+            margin: 2.5rem auto 0;
+        }
+
+        .carousel-viewport {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            box-sizing: border-box;
+            cursor: zoom-in;
+        }
+
+        .carousel-slide img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: rgba(20, 22, 28, 0.82);
+            color: var(--text-main);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(6px);
+            transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+            z-index: 10;
+        }
+
+        .carousel-btn:hover {
+            border-color: var(--accent-orange);
+            background: rgba(255, 140, 0, 0.2);
+            color: var(--accent-orange);
+        }
+
+        .carousel-btn.prev { left: 14px; }
+        .carousel-btn.next { right: 14px; }
+
+        .carousel-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+
+        .carousel-caption {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            text-align: center;
+            min-height: 1.4em;
+        }
+
+        .carousel-dots {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .carousel-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            border: none;
+            padding: 0;
+            background-color: var(--border-color);
+            cursor: pointer;
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+
+        .carousel-dot.active {
+            width: 24px;
+            background-color: var(--accent-orange);
+        }
+
+        @media (max-width: 640px) {
+            .carousel-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 1rem;
+            }
+            .carousel-btn.prev { left: 8px; }
+            .carousel-btn.next { right: 8px; }
+        }
+
 
         /* Sections */
         section {
@@ -644,9 +754,35 @@
                 <a href="https://github.com/PatLabGit/Audio-SWARM" target="_blank" class="btn-secondary">View Source Code on GitHub</a>
             </div>
 
-            <div class="screenshot-wrapper">
-                <img src="audio-swarm-waveform-maker.jpg" alt="Audio-SWARM Dark Theme Interface showing Sound Wave Generator with preview">
-                <p class="caption">Audio-SWARM Sound Waveform workspace featuring preview, Sinusoidal settings, and batch folder processing.</p>
+            <div class="screenshot-carousel" id="heroCarousel">
+                <div class="carousel-viewport">
+                    <button class="carousel-btn prev" type="button" aria-label="Previous screenshot">&#8592;</button>
+                    <div class="carousel-track">
+                        <div class="carousel-slide">
+                            <img src="audio-swarm-waveform-maker.jpg" alt="Audio-SWARM Sound Waveform workspace featuring preview, Sinusoidal settings.">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="help-light-theme.jpg" alt="Audio-SWARM Integrated offline Help Center available in 13 built-in languages.">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="gray-theme-circular-sinusoidal.jpg" alt="Audio-SWARM Dark Theme Interface showing Circular Waveform generator preview.">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="gradient-gray-theme.jpg" alt="Audio-SWARM Gray Theme Interface showing Gradient color selection.">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="bulk-artwork-linker.jpg" alt="Bulk Artwork Linker automatically pairing cover images with audio tracks.">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="help-translation.jpg" alt="Integrated offline Translation Center available in 13 built-in languages.">
+                        </div>
+                    </div>
+                    <button class="carousel-btn next" type="button" aria-label="Next screenshot">&#8594;</button>
+                </div>
+                <div class="carousel-footer">
+                    <p class="carousel-caption" id="carouselCaption">Audio-SWARM Sound Waveform workspace featuring preview, Sinusoidal settings, and batch folder processing.</p>
+                    <div class="carousel-dots" id="carouselDots" aria-label="Slide navigation"></div>
+                </div>
             </div>
         </section>
         
@@ -913,12 +1049,15 @@
         </div>
     </div>
     <script>
+    (() => {
+        // 1. Lightbox
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = document.getElementById('lightbox-img');
         const lightboxCaption = document.getElementById('lightbox-caption');
 
-        document.querySelectorAll('.gallery-item img, .screenshot-wrapper img').forEach(img => {
+        document.querySelectorAll('.gallery-item img, .screenshot-wrapper img, .carousel-slide img').forEach(img => {
             img.addEventListener('click', () => {
+                if (!lightbox) return;
                 lightboxImg.src = img.src;
                 lightboxImg.alt = img.alt;
                 lightboxCaption.textContent = img.alt;
@@ -926,37 +1065,85 @@
             });
         });
 
-        function closeLightbox() {
-            lightbox.classList.remove('active');
+        window.closeLightbox = function() {
+            lightbox?.classList.remove('active');
+        };
+
+        // 2. Hero Screenshot Carousel
+        const carousel = document.getElementById('heroCarousel');
+        if (carousel) {
+            const track = carousel.querySelector('.carousel-track');
+            const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+            const prevBtn = carousel.querySelector('.carousel-btn.prev');
+            const nextBtn = carousel.querySelector('.carousel-btn.next');
+            const dotsContainer = document.getElementById('carouselDots');
+            const captionEl = document.getElementById('carouselCaption');
+            let currentIndex = 0;
+
+            const dots = slides.map((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'carousel-dot' + (idx === 0 ? ' active' : '');
+                dot.setAttribute('aria-label', `Screenshot ${idx + 1} of ${slides.length}`);
+                dot.addEventListener('click', () => goToSlide(idx));
+                dotsContainer.appendChild(dot);
+                return dot;
+            });
+
+            function goToSlide(index) {
+                currentIndex = (index + slides.length) % slides.length;
+                track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+                const img = slides[currentIndex].querySelector('img');
+                if (captionEl && img) captionEl.textContent = img.alt;
+            }
+
+            prevBtn?.addEventListener('click', () => goToSlide(currentIndex - 1));
+            nextBtn?.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+            // Mobile touch swipe
+            let touchStartX = 0;
+            track.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            track.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 45) goToSlide(currentIndex + (diff < 0 ? 1 : -1));
+            }, { passive: true });
+
+            document.addEventListener('keydown', (e) => {
+                if (lightbox?.classList.contains('active')) {
+                    if (e.key === 'Escape') closeLightbox();
+                    return;
+                }
+                if (e.key === 'Escape') document.getElementById('langDropdown')?.removeAttribute('open');
+                if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+                if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+            });
         }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeLightbox();
-        });
-
-
-    (() => {
+        // 3. Auto-Active Language Dropdown
         const dropdown = document.getElementById('langDropdown');
-        if (!dropdown) return;
+        if (dropdown) {
+            const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+            const links = dropdown.querySelectorAll('.lang-menu a');
 
-        const currentFile = window.location.pathname.split('/').pop() || 'index.html';
-        const links = dropdown.querySelectorAll('.lang-menu a');
+            links.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentFile) {
+                    link.classList.add('active');
+                    const code = link.querySelector('small')?.textContent?.trim();
+                    const badge = dropdown.querySelector('.lang-code');
+                    if (code && badge) badge.textContent = code;
+                }
+            });
 
-        links.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === currentFile) {
-                link.classList.add('active');
-                const code = link.querySelector('small')?.textContent?.trim();
-                const badge = dropdown.querySelector('.lang-code');
-                if (code && badge) badge.textContent = code;
-            }
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!dropdown.contains(e.target)) dropdown.removeAttribute('open');
-        });
+            document.addEventListener('click', (e) => {
+                if (!dropdown.contains(e.target)) dropdown.removeAttribute('open');
+            });
+        }
     })();
-   </script>
+    </script>
 
 </body>
 </html>
